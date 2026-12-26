@@ -7,6 +7,7 @@ use Illuminate\Console\OutputStyle;
 use Illuminate\Console\View\Components\Factory;
 use Illuminate\Contracts\Console\Kernel;
 use Native\Mobile\Commands\BuildIosAppCommand;
+use Native\Mobile\Concerns\PlatformFileOperations;
 use Native\Mobile\Concerns\RunsAndroid;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\ConsoleOutput;
@@ -72,7 +73,7 @@ if ($platform === 'ios') {
 
 $command = new class extends Command
 {
-    use RunsAndroid;
+    use PlatformFileOperations, RunsAndroid;
 
     protected $signature = 'reelflux:prepare-android {--no-tty}';
 
