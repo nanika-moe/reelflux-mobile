@@ -54,8 +54,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install Instabox CLI
         run: |
-          curl -fsSL https://instabox.sh/install.sh | sh
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          npm install -g instabox@0.8.906
+          echo "INSTABOX_BIN=$(command -v instabox)" >> "$GITHUB_ENV"
       - name: Build and sign Android APK on Instabox
         env:
           INSTABOX_API_KEY: ${{ secrets.INSTABOX_API_KEY }}

@@ -24,20 +24,28 @@ if [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ]; then
   exit 1
 fi
 
-if ! command -v instabox >/dev/null 2>&1; then
-  echo "ERROR: instabox CLI is not installed or not on PATH." >&2
-  exit 1
-fi
+INSTABOX_CLI_PACKAGE="${INSTABOX_CLI_PACKAGE:-instabox@0.8.906}"
+run_instabox() {
+  if [ -n "${INSTABOX_BIN:-}" ]; then
+    "$INSTABOX_BIN" "$@"
+  elif command -v npx >/dev/null 2>&1; then
+    npx --yes "$INSTABOX_CLI_PACKAGE" "$@"
+  elif command -v instabox >/dev/null 2>&1; then
+    instabox "$@"
+  else
+    echo "ERROR: Neither npx nor instabox CLI is available on PATH." >&2
+    exit 1
+  fi
+}
 
 BOX="reelflux-apk-${GITHUB_RUN_ID:-local}-$(date +%s)-$$"
-trap 'instabox rm "$BOX" >/dev/null 2>&1 || true' EXIT
+trap 'run_instabox rm --yes "$BOX" >/dev/null 2>&1 || true' EXIT
 
 echo "Creating ephemeral Instabox sandbox $BOX from snapshot $SNAPSHOT..."
-instabox create \
+run_instabox create \
   --name "$BOX" \
   --snapshot "$SNAPSHOT" \
-  --timeout 45m \
-  --on-timeout kill \
+  --delete-after 45m \
   --no-vault
 
 echo "Streaming clean repository source to $BOX:/tmp/reelflux-src..."
@@ -60,16 +68,16 @@ COPYFILE_DISABLE=1 tar \
   --exclude='storage/framework/views/*' \
   --exclude='.DS_Store' \
   -czf - -C "$ROOT_DIR" . \
-  | instabox ssh "$BOX" -- -T 'rm -rf /tmp/reelflux-src && mkdir -p /tmp/reelflux-src && tar -xzf - -C /tmp/reelflux-src'
+  | run_instabox ssh "$BOX" -- -T 'rm -rf /tmp/reelflux-src && mkdir -p /tmp/reelflux-src && tar -xzf - -C /tmp/reelflux-src'
 
 echo "Uploading signing keystore securely to $BOX..."
 printf '%s' "$ANDROID_KEYSTORE_BASE64" \
-  | instabox ssh "$BOX" -- -T 'umask 077 && base64 -d > /tmp/reelflux-release.jks && chmod 600 /tmp/reelflux-release.jks'
+  | run_instabox ssh "$BOX" -- -T 'umask 077 && base64 -d > /tmp/reelflux-release.jks && chmod 600 /tmp/reelflux-release.jks'
 printf '%s' "$ANDROID_KEYSTORE_PASSWORD" \
-  | instabox ssh "$BOX" -- -T 'umask 077 && cat > /tmp/reelflux-keystore.pass && chmod 600 /tmp/reelflux-keystore.pass'
+  | run_instabox ssh "$BOX" -- -T 'umask 077 && cat > /tmp/reelflux-keystore.pass && chmod 600 /tmp/reelflux-keystore.pass'
 
 echo "Building and signing Reelflux $APP_VERSION (code $APP_VERSION_CODE) inside $BOX..."
-instabox ssh "$BOX" -- -T bash -s -- \
+run_instabox ssh "$BOX" -- -T bash -s -- \
   "$APP_VERSION" \
   "$APP_VERSION_CODE" \
   "$OTA_ENDPOINT" \
@@ -219,7 +227,7 @@ REMOTE_EOF
 echo "Downloading signed APK to $APK_PATH..."
 mkdir -p "$ROOT_DIR/dist"
 rm -f "$APK_PATH"
-instabox ssh "$BOX" -- -T 'cat /tmp/Reelflux.apk' > "$APK_PATH"
+run_instabox ssh "$BOX" -- -T 'cat /tmp/Reelflux.apk' > "$APK_PATH"
 
 if [ ! -s "$APK_PATH" ]; then
   echo "ERROR: Downloaded APK is empty at $APK_PATH" >&2
