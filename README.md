@@ -41,7 +41,7 @@ Push a `v*` tag (for example `v1.0.0`) or run the **Release** workflow manually:
 
 ## OTA Updates
 
-Signed OTA bundles are hosted at `https://ota.nanika.moe` (bucket `media`, prefix `reelflux-ota`, runtime endpoint `https://ota.nanika.moe/reelflux-ota`).
+Signed OTA bundles are hosted directly on Cloudflare R2 at `https://ota.nanika.moe` (bucket `reelflux-ota`).
 
 - Trusted ECDSA P-256 public keys live in `.ota/public-keys.json` (tracked in Git) and are embedded into native builds alongside the compiled shell fingerprint by `nativephp:ota:sync-keys`. Private keys (`.ota/*.pem`) remain gitignored.
 - Pushes to `main` trigger `.github/workflows/update.yml`, which verifies that the native shell fingerprint still matches the latest `v*` tag, runs Pest, and publishes a signed OTA bundle via `php artisan ota:publish`.

@@ -33,11 +33,11 @@ concurrency:
 
 env:
   OTA_PUBLIC_URL: https://ota.nanika.moe
-  OTA_S3_BUCKET: media
-  OTA_S3_PREFIX: reelflux-ota
-  OTA_CF_ACCOUNT_ID: 1f032eb58af6df633b05878a2abb915d
+  OTA_S3_BUCKET: reelflux-ota
+  OTA_S3_PREFIX: ""
+  OTA_CF_ACCOUNT_ID: 8fc79b5c3af8bc3d75af99fe3b1b84ea
   OTA_S3_REGION: auto
-  NATIVEPHP_OTA_ENDPOINT: https://ota.nanika.moe/reelflux-ota
+  NATIVEPHP_OTA_ENDPOINT: https://ota.nanika.moe
 
 jobs:
   update:
