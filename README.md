@@ -57,3 +57,8 @@ build. The APK is signed with the secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID
 Android accepts an update only with the same key. The IPA is unsigned, and
 [ipa-signer](https://github.com/vikas5914/ipa-signer) signs it. Do not attach a signed IPA here: it contains
 the certificate name and the device ids.
+
+## License
+
+[MIT](LICENSE). The license does not cover the drama artwork in `docs/screenshots`, which belongs to its
+owners.
