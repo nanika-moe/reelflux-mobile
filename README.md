@@ -3,6 +3,14 @@
 An Expo (SDK 58) app for iOS and Android. It shows the same catalog, player and history as
 [reelflux.nanika.moe](https://reelflux.nanika.moe).
 
+| Home | Player | Episodes |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.jpg" width="260" alt="Home screen with Continue Watching and a featured drama"> | <img src="docs/screenshots/player.jpg" width="260" alt="Vertical video player with its controls"> | <img src="docs/screenshots/episodes.jpg" width="260" alt="Series description and episode grid"> |
+
+| Search | Archive | Account |
+| --- | --- | --- |
+| <img src="docs/screenshots/search.jpg" width="260" alt="Search results for the word king"> | <img src="docs/screenshots/archive.jpg" width="260" alt="Archive with three dramas"> | <img src="docs/screenshots/account.jpg" width="260" alt="Account screen with the app version and Sign out"> |
+
 ## Install
 
 - **Android:** [Reelflux.apk](https://github.com/nanika-moe/reelflux-mobile/releases/latest/download/Reelflux.apk)
