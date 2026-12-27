@@ -1,59 +1,51 @@
-# Reelflux Mobile
+# Reelflux mobile
 
-NativePHP Mobile app for [Reelflux](https://reelflux.nanika.moe), targeting Android and iOS with signed self-hosted OTA updates.
+An Expo (SDK 58) app for iOS and Android. It shows the same catalog, player and history as
+[reelflux.nanika.moe](https://reelflux.nanika.moe).
 
-## Requirements
+## Install
 
-- PHP 8.6 (matches `nativephp.lock`) with `gd`, `zip`, `sodium`, `openssl`, and `sqlite3`
-- Composer 2
-- macOS with Xcode for local iOS builds
-- Instabox CLI (`reelflux-android-sdk` snapshot) or local Android SDK/NDK for Android builds
+- **Android:** [Reelflux.apk](https://github.com/nanika-moe/reelflux-mobile/releases/latest/download/Reelflux.apk)
+- **iPhone:** [ipa.kapadiya.net](https://ipa.kapadiya.net), for registered devices only.
 
-## Local Setup
+## Run it
 
-```bash
-composer install
-cp .env.example .env
-php artisan key:generate
-touch database/database.sqlite
-php artisan migrate --force
-```
+`bun install`, then `bun run ios` builds the app and opens it. After that, `bun start` is enough. Expo Go
+cannot run the app, because `modules/stream-server` is native code.
 
-Run tests and code formatting:
+To use another API, set `EXPO_PUBLIC_API_URL` in `.env.local`.
 
-```bash
-vendor/bin/pint --format agent
-vendor/bin/pest
-```
+## How it works
 
-## App Assets
+- **API:** the app calls the reelflux API at `https://mobile-api.nanika.moe`, a Worker in `nanika-relay`
+  (`mobile/index.ts`). The Worker allows only the paths in its `ROUTES`. Add a new call there first.
+- **Sign-in:** Google opens in the system browser on `reelflux.nanika.moe`. The site sends a one-time token
+  to `reelflux://auth/callback`, and the app exchanges it for a session (PKCE, `reelflux/server/auth.ts`).
+- **Streams:** the phone loads each upstream URL (`rawUrl`) itself, and never uses the proxies of the website.
+  A native player cannot decrypt DramaBox files or ShortMax segments, or find the GoodShort key, so
+  `modules/stream-server` does it on 127.0.0.1. ShortTV, StoryReel and Toonory refuse direct requests, so
+  the app loads them from the CDN of the source site (`SITE_CDN` in `src/player/sources.ts`).
+- **Keys:** the app holds no stream keys. It gets them from `/api/dramabox-keys` and `/api/goodshort-key`,
+  keeps them for one day, and gets them again after a source fails (`src/lib/streams.ts`).
+- `src/lib` holds ports of the files in `reelflux/lib`. When the website changes one, change the copy.
 
-- `public/icon.png` — 1024×1024 opaque RGB PNG (no alpha channel) used for iOS AppIcon and Android adaptive launcher icons.
-- `public/splash.png` and `public/splash-dark.png` — 1280×1920 splash screens for iOS `LaunchImage` and Android density drawables.
+## Updates without a new install
 
-## Releases (Native Builds)
+A push to `main` that changes the app sends an over-the-air update to the installed apps of the same
+`version` (`.github/workflows/update.yml`, EAS Update, channel `production`, secret `EXPO_TOKEN`).
+The app downloads it at the start and shows "Update ready". It uses the update after a restart.
 
-Push a `v*` tag (for example `v1.0.0`) or run the **Release** workflow manually:
+- An update holds only JavaScript and pictures. If the native code changed since the release of this
+  version, `scripts/same-native-code.sh` stops the workflow. Then make a new release.
+- To undo a bad update: `bunx eas-cli update:rollback`.
 
-- **Android** (`scripts/instabox-build-android.sh`): boots an ephemeral Instabox sandbox from the `reelflux-android-sdk` snapshot, prepares NativePHP Android, builds `:app:assembleRelease`, signs with `apksigner` (`CN=Reelflux`), and saves `dist/Reelflux.apk`.
-- **iOS** (`scripts/build-ipa.sh`): runs on `xcode-27`, prepares NativePHP iOS, builds an unsigned Release `.app`, and packages `dist/Reelflux-unsigned.ipa` for signing via https://ipa.kapadiya.net.
-- Tagged runs publish both artifacts to a GitHub Release.
+## Release
 
-## OTA Updates
+1. Increase `version`, `ios.buildNumber` and `android.versionCode` in `app.json`.
+2. Push the tag, for example `v2.0.0`. It must match `version`.
 
-Signed OTA bundles are hosted directly on Cloudflare R2 at `https://ota.nanika.moe` (bucket `reelflux-ota`).
-
-- Trusted ECDSA P-256 public keys live in `.ota/public-keys.json` (tracked in Git) and are embedded into native builds alongside the compiled shell fingerprint by `nativephp:ota:sync-keys`. Private keys (`.ota/*.pem`) remain gitignored.
-- Pushes to `main` trigger `.github/workflows/update.yml`, which verifies that the native shell fingerprint still matches the latest `v*` tag, runs Pest, and publishes a signed OTA bundle via `php artisan ota:publish`.
-- If native plugins or compiled shell settings change, the workflow skips OTA publishing—tag a new `v*` release instead.
-
-## GitHub Actions Secrets
-
-| Secret | Used By | Purpose |
-| --- | --- | --- |
-| `INSTABOX_API_KEY` | `release.yml` | Create ephemeral `reelflux-android-sdk` build sandboxes |
-| `ANDROID_KEYSTORE_BASE64` | `release.yml` | Base64-encoded release JKS keystore (`reelflux` alias) |
-| `ANDROID_KEYSTORE_PASSWORD` | `release.yml` | Password for the Android release keystore |
-| `OTA_SIGNING_PRIVATE_KEY_BASE64` | `update.yml` | Base64-encoded ECDSA P-256 private PEM key for OTA signing |
-| `CLOUDFLARE_API_TOKEN` | `update.yml` | R2 upload via `cf` CLI (optional if S3 keys are set) |
-| `OTA_S3_ENDPOINT` / `OTA_S3_ACCESS_KEY_ID` / `OTA_S3_SECRET_ACCESS_KEY` | `update.yml` | Direct S3-compatible R2 upload (optional alternative to `CLOUDFLARE_API_TOKEN`) |
+`.github/workflows/release.yml` builds both apps and publishes the release. A manual run only tests the
+build. The APK is signed with the secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`;
+Android accepts an update only with the same key. The IPA is unsigned, and
+[ipa-signer](https://github.com/vikas5914/ipa-signer) signs it. Do not attach a signed IPA here: it contains
+the certificate name and the device ids.

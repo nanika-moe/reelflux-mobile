@@ -1,0 +1,9 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": {
+    "modules": ["ReelfluxStreamServerModule"]
+  },
+  "android": {
+    "modules": ["moe.nanika.reelflux.streamserver.ReelfluxStreamServerModule"]
+  }
+}
