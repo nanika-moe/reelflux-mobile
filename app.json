@@ -16,7 +16,7 @@
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
-    "backgroundColor": "#0b0b0d",
+    "backgroundColor": "#0a0a0a",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "moe.nanika.reelflux",
@@ -31,7 +31,7 @@
       "package": "moe.nanika.reelflux",
       "versionCode": 200,
       "adaptiveIcon": {
-        "backgroundColor": "#0b0b0d",
+        "backgroundColor": "#0a0a0a",
         "foregroundImage": "./assets/icon.png"
       }
     },
@@ -59,7 +59,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0b0b0d",
+          "backgroundColor": "#0a0a0a",
           "image": "./assets/icon.png",
           "imageWidth": 160
         }
