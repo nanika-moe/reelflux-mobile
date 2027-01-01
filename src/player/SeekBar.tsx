@@ -2,7 +2,7 @@ import { type ReactElement, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { GestureDetector, usePanGesture } from "react-native-gesture-handler";
 import { formatTime } from "@/lib/format";
-import { colors, mono, radius } from "@/ui/theme";
+import { colors } from "@/ui/theme";
 import { Txt } from "@/ui/Txt";
 
 export function SeekBar({
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
   track: {
     height: 4,
     borderRadius: 2,
-    backgroundColor: "rgba(255, 255, 255, 0.2)",
+    backgroundColor: "rgba(255, 255, 255, 0.22)",
     overflow: "hidden",
   },
   buffered: {
@@ -127,24 +127,26 @@ const styles = StyleSheet.create({
   },
   thumb: {
     position: "absolute",
-    width: 12,
-    height: 12,
-    marginLeft: -6,
-    borderRadius: 6,
+    width: 13,
+    height: 13,
+    marginLeft: -6.5,
+    borderRadius: 6.5,
     backgroundColor: "#ffffff",
   },
   tip: {
     position: "absolute",
     bottom: 34,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: radius,
-    backgroundColor: "rgba(0, 0, 0, 0.85)",
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.scrim,
     alignItems: "center",
   },
   tipText: {
-    fontFamily: mono,
     fontSize: 11,
+    fontWeight: "700",
     color: "#ffffff",
     fontVariant: ["tabular-nums"],
   },

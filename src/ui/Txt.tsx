@@ -7,5 +7,5 @@ export function Txt({ style, ...props }: TextProps) {
 }
 
 const styles = StyleSheet.create({
-  base: { color: colors.text, fontSize: 14, includeFontPadding: false },
+  base: { color: colors.ink, fontSize: 14, includeFontPadding: false },
 });

@@ -18,7 +18,7 @@ export default function NotFoundRoute(): ReactElement {
         <Button
           label="Back to browse"
           variant="primary"
-          icon={<ArrowLeft size={16} color="#000000" />}
+          icon={<ArrowLeft size={16} color={colors.onAccent} />}
           onPress={() => router.replace("/")}
         />
       </View>

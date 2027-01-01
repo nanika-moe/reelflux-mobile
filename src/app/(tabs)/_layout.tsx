@@ -24,7 +24,7 @@ export default function TabsLayout(): ReactElement {
     >
       <Tabs.Screen name="index" options={{ title: "Home" }} />
       <Tabs.Screen name="search" options={{ title: "Search" }} />
-      <Tabs.Screen name="archive" options={{ title: "Archive" }} />
+      <Tabs.Screen name="archive" options={{ title: "Diary" }} />
       <Tabs.Screen name="account" options={{ title: "Account" }} />
     </Tabs>
   );

@@ -17,7 +17,7 @@ import { DiscordIcon, GoogleSignInButton } from "@/ui/Brand";
 import { Button } from "@/ui/Button";
 import { Poster } from "@/ui/Poster";
 import { Sheet } from "@/ui/Sheet";
-import { colors, mono, radius } from "@/ui/theme";
+import { colors, radiusPill } from "@/ui/theme";
 import { Txt } from "@/ui/Txt";
 
 const DEFAULT_SIGN_IN_COPY =
@@ -272,41 +272,42 @@ const styles = StyleSheet.create({
   head: {
     flexDirection: "row",
     alignItems: "flex-start",
-    gap: 14,
+    gap: 16,
   },
   poster: {
-    width: 68,
+    width: 74,
     aspectRatio: 2 / 3,
-    borderRadius: radius,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.borderHover,
+    borderColor: colors.lineStrong,
     flexShrink: 0,
   },
   copyCol: {
     flex: 1,
     minWidth: 0,
-    gap: 8,
+    gap: 10,
   },
   pill: {
     alignSelf: "flex-start",
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: radius,
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.raised,
+    borderColor: colors.lineStrong,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
   },
   pillText: {
-    fontFamily: mono,
-    fontSize: 10,
-    letterSpacing: 0.5,
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1,
     textTransform: "uppercase",
     color: colors.accent,
   },
   copy: {
     fontSize: 13,
-    lineHeight: 19,
-    color: colors.text2,
+    fontWeight: "500",
+    lineHeight: 20,
+    color: colors.dim,
   },
   error: {
     marginTop: 12,
@@ -315,7 +316,7 @@ const styles = StyleSheet.create({
     color: colors.danger,
   },
   actions: {
-    marginTop: 18,
+    marginTop: 20,
     gap: 10,
     width: "100%",
   },
@@ -324,9 +325,9 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   discordBadge: {
-    width: 52,
-    height: 52,
-    borderRadius: radius * 2,
+    width: 56,
+    height: 56,
+    borderRadius: 18,
     backgroundColor: "#5865f2",
     alignItems: "center",
     justifyContent: "center",
@@ -334,19 +335,20 @@ const styles = StyleSheet.create({
   },
   discordText: {
     fontSize: 14,
-    lineHeight: 20,
-    color: colors.text2,
+    fontWeight: "500",
+    lineHeight: 21,
+    color: colors.dim,
     textAlign: "center",
     maxWidth: 340,
   },
   discordBtn: {
-    minHeight: 46,
-    borderRadius: radius,
+    minHeight: 49,
+    borderRadius: radiusPill,
     backgroundColor: "#5865f2",
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: 8,
+    gap: 9,
   },
   discordBtnPressed: {
     backgroundColor: "#4752c4",
@@ -354,6 +356,6 @@ const styles = StyleSheet.create({
   discordBtnText: {
     color: "#ffffff",
     fontSize: 14,
-    fontWeight: "600",
+    fontWeight: "700",
   },
 });

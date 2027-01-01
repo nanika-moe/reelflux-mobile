@@ -7,14 +7,16 @@ import {
   View,
   type ViewStyle,
 } from "react-native";
-import { colors, radius } from "./theme";
+import { colors, radiusPill } from "./theme";
 import { Txt } from "./Txt";
 
 export function Button({
   label,
   onPress,
   variant = "plain",
+  size = "md",
   icon,
+  iconPosition = "left",
   disabled = false,
   busy = false,
   style,
@@ -22,13 +24,16 @@ export function Button({
   label: string;
   onPress: () => void;
   variant?: "primary" | "plain";
+  size?: "md" | "sm";
   icon?: ReactElement;
+  iconPosition?: "left" | "right";
   disabled?: boolean;
   busy?: boolean;
   style?: StyleProp<ViewStyle>;
 }): ReactElement {
   const isPrimary = variant === "primary";
-  const fg = isPrimary ? "#000000" : colors.text2;
+  const isSmall = size === "sm";
+  const fg = isPrimary ? colors.onAccent : colors.ink;
   const inactive = disabled || busy;
 
   return (
@@ -39,11 +44,12 @@ export function Button({
       accessibilityLabel={label}
       accessibilityState={{ disabled: inactive, busy }}
       android_ripple={{
-        color: isPrimary ? "rgba(0,0,0,0.12)" : "rgba(255,255,255,0.1)",
+        color: isPrimary ? "rgba(0,0,0,0.14)" : "rgba(255,255,255,0.12)",
         foreground: true,
       }}
       style={({ pressed }) => [
         styles.base,
+        isSmall && styles.small,
         isPrimary ? styles.primary : styles.plain,
         pressed && !inactive && (isPrimary ? styles.primaryPressed : styles.plainPressed),
         disabled && !busy && styles.disabled,
@@ -54,51 +60,58 @@ export function Button({
       {busy ? (
         <ActivityIndicator size="small" color={fg} />
       ) : (
-        icon && <View style={styles.icon}>{icon}</View>
+        icon && iconPosition === "left" && <View style={styles.icon}>{icon}</View>
       )}
       <Txt
-        style={[styles.label, isPrimary ? styles.primaryLabel : styles.plainLabel]}
+        style={[
+          styles.label,
+          isSmall && styles.smallLabel,
+          isPrimary ? styles.primaryLabel : styles.plainLabel,
+        ]}
         numberOfLines={1}
         maxFontSizeMultiplier={1.4}
       >
         {label}
       </Txt>
+      {!busy && icon && iconPosition === "right" ? <View style={styles.icon}>{icon}</View> : null}
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
   base: {
-    minHeight: 44,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: radius,
+    minHeight: 48,
+    paddingHorizontal: 22,
+    paddingVertical: 12,
+    borderRadius: radiusPill,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
     overflow: "hidden",
   },
+  small: {
+    minHeight: 40,
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    gap: 6,
+  },
   primary: {
-    backgroundColor: "#ffffff",
-    borderWidth: 1,
-    borderColor: "#ffffff",
+    backgroundColor: colors.accent,
   },
   primaryPressed: {
-    backgroundColor: "#e5e5e5",
-    borderColor: "#e5e5e5",
+    backgroundColor: colors.accentHover,
   },
   plain: {
-    backgroundColor: colors.raised,
+    backgroundColor: colors.glass,
     borderWidth: 1,
-    borderColor: colors.borderHover,
+    borderColor: colors.lineStrong,
   },
   plainPressed: {
-    borderColor: colors.borderActive,
-    backgroundColor: colors.bg3,
+    backgroundColor: colors.glassPressed,
   },
   disabled: {
-    opacity: 0.4,
+    opacity: 0.38,
   },
   busy: {
     opacity: 0.72,
@@ -108,13 +121,16 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    fontWeight: "500",
+    fontWeight: "700",
     flexShrink: 1,
   },
+  smallLabel: {
+    fontSize: 13,
+  },
   primaryLabel: {
-    color: "#000000",
+    color: colors.onAccent,
   },
   plainLabel: {
-    color: colors.text2,
+    color: colors.ink,
   },
 });

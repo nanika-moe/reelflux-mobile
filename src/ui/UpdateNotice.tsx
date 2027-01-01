@@ -33,10 +33,11 @@ export function UpdateNotice(): ReactElement | null {
       <Txt style={styles.text} maxFontSizeMultiplier={1.3}>
         Update ready
       </Txt>
-      <Button label="Later" onPress={() => setHidden(true)} />
+      <Button label="Later" size="sm" onPress={() => setHidden(true)} />
       <Button
         label="Restart"
         variant="primary"
+        size="sm"
         onPress={() => {
           flushHistory();
           void Updates.reloadAsync({
@@ -58,11 +59,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 8,
-    paddingVertical: 8,
+    paddingVertical: 10,
     paddingHorizontal: 16,
-    backgroundColor: colors.raised,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderHover,
+    backgroundColor: colors.surf,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
   },
-  text: { flex: 1, fontSize: 14, fontWeight: "500", color: colors.text },
+  text: { flex: 1, fontSize: 14, fontWeight: "700", color: colors.ink },
 });

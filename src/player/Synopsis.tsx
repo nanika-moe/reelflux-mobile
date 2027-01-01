@@ -52,13 +52,14 @@ export function Synopsis({ text }: { text: string }): ReactElement {
 
 const styles = StyleSheet.create({
   wrap: {
-    marginTop: 14,
+    marginTop: 16,
     marginBottom: 18,
   },
   text: {
-    fontSize: 15,
-    lineHeight: 24,
-    color: colors.text2,
+    fontSize: 14,
+    fontWeight: "500",
+    lineHeight: 23,
+    color: "#d0ccd0",
   },
   measure: {
     position: "absolute",
@@ -70,10 +71,10 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
-    minHeight: 44,
-    marginTop: -4,
-    paddingVertical: 8,
+    gap: 5,
+    minHeight: 40,
+    marginTop: 0,
+    paddingVertical: 6,
     paddingRight: 8,
   },
   togglePressed: {
@@ -81,7 +82,7 @@ const styles = StyleSheet.create({
   },
   toggleText: {
     fontSize: 13,
-    fontWeight: "500",
+    fontWeight: "700",
     color: colors.accent,
   },
   chevronUp: {

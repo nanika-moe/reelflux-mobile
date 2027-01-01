@@ -88,17 +88,17 @@ export function Poster({
 
 const styles = StyleSheet.create({
   image: {
-    backgroundColor: colors.bg3,
+    backgroundColor: colors.raised,
     borderRadius: radius,
   },
   fallback: {
     backgroundColor: colors.raised,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.line,
     borderRadius: radius,
     overflow: "hidden",
     justifyContent: "flex-end",
-    padding: 10,
+    padding: 12,
   },
   fallbackMarkWrap: {
     position: "absolute",
@@ -106,12 +106,12 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: "center",
-    opacity: 0.9,
+    opacity: 0.75,
   },
   fallbackTitle: {
     fontSize: 13,
-    fontWeight: "600",
-    lineHeight: 16,
-    color: colors.text,
+    fontWeight: "700",
+    lineHeight: 17,
+    color: colors.dim,
   },
 });

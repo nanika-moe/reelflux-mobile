@@ -26,7 +26,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
-import { colors, gutter, radius } from "./theme";
+import { colors, gutter, radiusPill } from "./theme";
 import { Txt } from "./Txt";
 
 const EASE_OUT = Easing.bezier(0.22, 1, 0.36, 1);
@@ -186,28 +186,26 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 520,
     alignSelf: "center",
-    backgroundColor: colors.bg2,
-    borderTopLeftRadius: radius * 2,
-    borderTopRightRadius: radius * 2,
+    backgroundColor: colors.surf,
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
     borderWidth: 1,
     borderBottomWidth: 0,
-    borderColor: colors.borderHover,
-    borderTopWidth: 2,
-    borderTopColor: colors.accent,
+    borderColor: colors.lineStrong,
     overflow: "hidden",
   },
   handleArea: {
     paddingTop: 12,
-    paddingHorizontal: gutter,
+    paddingHorizontal: gutter + 2,
     paddingBottom: 4,
   },
   grip: {
     alignSelf: "center",
-    width: 36,
+    width: 40,
     height: 4,
     borderRadius: 2,
-    backgroundColor: colors.borderActive,
-    marginBottom: 8,
+    backgroundColor: colors.lineStrong,
+    marginBottom: 10,
   },
   headerRow: {
     flexDirection: "row",
@@ -220,24 +218,25 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   title: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: colors.text,
-    lineHeight: 22,
+    fontSize: 19,
+    fontWeight: "800",
+    letterSpacing: -0.5,
+    color: colors.ink,
+    lineHeight: 24,
   },
   closeBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: radius,
+    width: 40,
+    height: 40,
+    borderRadius: radiusPill,
     alignItems: "center",
     justifyContent: "center",
-    marginRight: -10,
+    marginRight: -6,
   },
   closeBtnPressed: {
     backgroundColor: colors.raised,
   },
   body: {
-    paddingHorizontal: gutter,
+    paddingHorizontal: gutter + 2,
     paddingTop: 8,
   },
 });

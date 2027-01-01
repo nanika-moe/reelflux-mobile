@@ -1,4 +1,4 @@
-import { X } from "lucide-react-native";
+import { Archive, Star } from "lucide-react-native";
 import type { ReactElement, ReactNode } from "react";
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from "react-native";
 import { Poster } from "./Poster";
@@ -9,8 +9,11 @@ export function PosterCard({
   title,
   poster,
   posterWidth,
+  rating,
+  badge,
   subtitle,
   progress,
+  completed = false,
   onPress,
   onRemove,
   removeLabel = "Remove from history",
@@ -20,8 +23,11 @@ export function PosterCard({
   title: string;
   poster: string;
   posterWidth?: number;
+  rating?: string | null;
+  badge?: string | null;
   subtitle?: ReactNode;
   progress?: number;
+  completed?: boolean;
   onPress: () => void;
   onRemove?: () => void;
   removeLabel?: string;
@@ -30,6 +36,7 @@ export function PosterCard({
 }): ReactElement {
   const pct =
     progress === undefined ? undefined : Math.max(0, Math.min(100, progress));
+  const isDone = completed || (pct !== undefined && pct >= 100);
 
   return (
     <View style={[styles.card, style]}>
@@ -46,9 +53,33 @@ export function PosterCard({
             width={posterWidth}
             style={styles.poster}
           />
+          {badge ? (
+            <View style={styles.tag} pointerEvents="none">
+              <Txt style={styles.tagText} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                {badge}
+              </Txt>
+            </View>
+          ) : rating ? (
+            <View
+              style={styles.tag}
+              pointerEvents="none"
+              accessibilityLabel={`Rating ${rating}`}
+            >
+              <Star size={11} color={colors.star} fill={colors.star} />
+              <Txt style={styles.tagText} numberOfLines={1} maxFontSizeMultiplier={1.2}>
+                {rating}
+              </Txt>
+            </View>
+          ) : null}
           {pct !== undefined ? (
             <View style={styles.progressTrack} accessible={false}>
-              <View style={[styles.progressFill, { width: `${pct}%` }]} />
+              <View
+                style={[
+                  styles.progressFill,
+                  isDone && styles.progressFillDone,
+                  { width: `${pct}%` },
+                ]}
+              />
             </View>
           ) : null}
         </View>
@@ -57,7 +88,7 @@ export function PosterCard({
         </Txt>
         {subtitle !== undefined && subtitle !== null ? (
           typeof subtitle === "string" || typeof subtitle === "number" ? (
-            <Txt style={styles.sub} numberOfLines={2} maxFontSizeMultiplier={1.3}>
+            <Txt style={styles.sub} numberOfLines={1} maxFontSizeMultiplier={1.3}>
               {subtitle}
             </Txt>
           ) : (
@@ -71,10 +102,10 @@ export function PosterCard({
           onPress={onRemove}
           accessibilityRole="button"
           accessibilityLabel={`${removeLabel}: ${title}`}
-          hitSlop={10}
+          hitSlop={8}
           style={({ pressed }) => [styles.removeBtn, pressed && styles.removeBtnPressed]}
         >
-          <X size={13} color="#ffffff" />
+          <Archive size={14} color={colors.ink} />
         </Pressable>
       ) : null}
 
@@ -92,7 +123,7 @@ const styles = StyleSheet.create({
     minWidth: 0,
   },
   pressed: {
-    opacity: 0.78,
+    opacity: 0.8,
   },
   posterWrap: {
     position: "relative",
@@ -100,14 +131,33 @@ const styles = StyleSheet.create({
     aspectRatio: 2 / 3,
     borderRadius: radius,
     overflow: "hidden",
-    backgroundColor: colors.bg3,
+    backgroundColor: colors.raised,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.line,
   },
   poster: {
     width: "100%",
     height: "100%",
     borderRadius: 0,
+  },
+  tag: {
+    position: "absolute",
+    top: 8,
+    left: 8,
+    maxWidth: "82%",
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 7,
+    height: 24,
+    borderRadius: 8,
+    backgroundColor: colors.scrim,
+  },
+  tagText: {
+    fontSize: 11,
+    fontWeight: "700",
+    color: colors.ink,
+    fontVariant: ["tabular-nums"],
   },
   progressTrack: {
     position: "absolute",
@@ -115,50 +165,55 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: 4,
-    backgroundColor: colors.border,
+    backgroundColor: "rgba(255, 255, 255, 0.22)",
   },
   progressFill: {
     height: "100%",
     backgroundColor: colors.accent,
   },
+  progressFillDone: {
+    backgroundColor: colors.done,
+  },
   removeBtn: {
     position: "absolute",
-    top: 6,
-    right: 6,
-    width: 26,
-    height: 26,
-    borderRadius: 13,
-    backgroundColor: "rgba(0, 0, 0, 0.74)",
+    top: 8,
+    right: 8,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: colors.scrim,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.16)",
+    borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
   removeBtnPressed: {
-    backgroundColor: "rgba(246, 130, 31, 0.85)",
+    backgroundColor: "#3a393f",
   },
   title: {
-    marginTop: 7,
-    fontSize: 13,
-    fontWeight: "500",
-    lineHeight: 17,
-    color: colors.text,
+    marginTop: 9,
+    fontSize: 14,
+    fontWeight: "800",
+    lineHeight: 18,
+    letterSpacing: -0.35,
+    color: colors.ink,
   },
   sub: {
-    marginTop: 2,
-    fontSize: 11,
-    lineHeight: 15,
-    color: colors.text3,
+    marginTop: 3,
+    fontSize: 12,
+    fontWeight: "600",
+    lineHeight: 16,
+    color: colors.dim,
     fontVariant: ["tabular-nums"],
   },
   subRow: {
-    marginTop: 2,
+    marginTop: 3,
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 4,
+    gap: 5,
   },
   footer: {
-    marginTop: 6,
+    marginTop: 8,
   },
 });

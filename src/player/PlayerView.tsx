@@ -42,7 +42,7 @@ import { formatTime } from "@/lib/format";
 import { Button } from "@/ui/Button";
 import { Poster } from "@/ui/Poster";
 import { Sheet } from "@/ui/Sheet";
-import { colors, mono, radius } from "@/ui/theme";
+import { colors, radiusLg, radiusPill } from "@/ui/theme";
 import { Txt } from "@/ui/Txt";
 import { SeekBar } from "./SeekBar";
 import {
@@ -432,7 +432,7 @@ export function PlayerView({
           <Button
             label="Fetch fresh URL"
             variant="primary"
-            icon={<RefreshCw size={16} color="#000000" />}
+            icon={<RefreshCw size={16} color={colors.onAccent} />}
             onPress={playback.retry}
             style={styles.retryBtn}
           />
@@ -495,9 +495,11 @@ export function PlayerView({
                     {title}
                   </Txt>
                 )}
-                <Txt style={styles.topEp} numberOfLines={1} maxFontSizeMultiplier={1.3}>
-                  EP {activeEpisodeNumber}
-                </Txt>
+                <View style={styles.topEpPill}>
+                  <Txt style={styles.topEp} numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                    EP {activeEpisodeNumber}
+                  </Txt>
+                </View>
               </View>
             </View>
 
@@ -718,9 +720,9 @@ const styles = StyleSheet.create({
     position: "relative",
     overflow: "hidden",
     backgroundColor: "#000000",
-    borderRadius: radius,
+    borderRadius: radiusLg,
     borderWidth: 1,
-    borderColor: colors.border,
+    borderColor: colors.line,
   },
   frameFullscreen: {
     borderRadius: 0,
@@ -749,24 +751,23 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 5,
-    paddingHorizontal: 12,
+    paddingHorizontal: 14,
     paddingVertical: 7,
-    borderRadius: 999,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.14)",
-    backgroundColor: "rgba(0, 0, 0, 0.72)",
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.scrim,
   },
   seekArrows: {
-    fontFamily: mono,
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
     color: colors.accent,
   },
   seekText: {
-    fontFamily: mono,
     fontSize: 13,
-    fontWeight: "600",
+    fontWeight: "700",
     color: "#ffffff",
+    fontVariant: ["tabular-nums"],
   },
   swipeHintWrap: {
     position: "absolute",
@@ -776,20 +777,20 @@ const styles = StyleSheet.create({
   },
   swipeHintPill: {
     paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: "rgba(0, 0, 0, 0.78)",
+    paddingVertical: 7,
+    borderRadius: radiusPill,
+    backgroundColor: colors.scrim,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.18)",
+    borderColor: colors.lineStrong,
   },
   swipeHintText: {
-    fontFamily: mono,
     fontSize: 12,
+    fontWeight: "700",
     color: "#ffffff",
   },
   centerOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(0, 0, 0, 0.65)",
+    backgroundColor: "rgba(11, 11, 13, 0.68)",
     alignItems: "center",
     justifyContent: "center",
     gap: 12,
@@ -802,19 +803,20 @@ const styles = StyleSheet.create({
   },
   loadingShade: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(0, 0, 0, 0.52)",
+    backgroundColor: "rgba(11, 11, 13, 0.56)",
   },
   errorTitle: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#ffffff",
+    fontSize: 16,
+    fontWeight: "800",
+    color: colors.ink,
     textAlign: "center",
   },
   centerMessage: {
     maxWidth: 260,
     fontSize: 13,
+    fontWeight: "500",
     lineHeight: 19,
-    color: colors.text2,
+    color: colors.dim,
     textAlign: "center",
   },
   retryBtn: {
@@ -829,7 +831,9 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
-    backgroundColor: "rgba(0, 0, 0, 0.55)",
+    backgroundColor: colors.scrim,
+    borderWidth: 1,
+    borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -838,16 +842,17 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-    borderRadius: radius,
+    gap: 7,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.18)",
-    backgroundColor: "rgba(0, 0, 0, 0.72)",
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.scrim,
   },
   mutedHintText: {
     fontSize: 12,
+    fontWeight: "700",
     color: "#ffffff",
   },
   topOverlay: {
@@ -855,7 +860,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    paddingBottom: 20,
+    paddingBottom: 22,
   },
   topBar: {
     flexDirection: "row",
@@ -868,22 +873,33 @@ const styles = StyleSheet.create({
     minWidth: 0,
     flexDirection: "row",
     alignItems: "center",
-    gap: 4,
+    gap: 6,
   },
   titleStack: {
     flex: 1,
     minWidth: 0,
     paddingLeft: 4,
+    alignItems: "flex-start",
+    gap: 4,
   },
   topTitle: {
-    fontSize: 14,
-    fontWeight: "600",
+    fontSize: 15,
+    fontWeight: "800",
     color: "#ffffff",
   },
+  topEpPill: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: radiusPill,
+    backgroundColor: "rgba(20, 19, 22, 0.72)",
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
   topEp: {
-    fontFamily: mono,
     fontSize: 11,
-    color: "rgba(255, 255, 255, 0.85)",
+    fontWeight: "700",
+    color: "rgba(255, 255, 255, 0.9)",
+    fontVariant: ["tabular-nums"],
   },
   topRight: {
     flexDirection: "row",
@@ -891,9 +907,9 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   iconBtn: {
-    width: 44,
-    height: 44,
-    borderRadius: radius,
+    width: 42,
+    height: 42,
+    borderRadius: radiusPill,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -901,18 +917,18 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255, 255, 255, 0.14)",
   },
   rateBtn: {
-    minWidth: 44,
-    height: 44,
-    paddingHorizontal: 6,
-    borderRadius: radius,
+    minWidth: 42,
+    height: 40,
+    paddingHorizontal: 10,
+    borderRadius: radiusPill,
     alignItems: "center",
     justifyContent: "center",
   },
   rateText: {
-    fontFamily: mono,
     fontSize: 12,
-    fontWeight: "600",
+    fontWeight: "700",
     color: "#ffffff",
+    fontVariant: ["tabular-nums"],
   },
   rateTextActive: {
     color: colors.accent,
@@ -928,7 +944,9 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: "rgba(0, 0, 0, 0.45)",
+    backgroundColor: "rgba(20, 19, 22, 0.65)",
+    borderWidth: 1,
+    borderColor: colors.line,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -936,17 +954,17 @@ const styles = StyleSheet.create({
     opacity: 0.35,
   },
   playBtn: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.2)",
-    backgroundColor: "rgba(0, 0, 0, 0.62)",
+    borderColor: colors.lineStrong,
+    backgroundColor: "rgba(20, 19, 22, 0.78)",
     alignItems: "center",
     justifyContent: "center",
   },
   playBtnPressed: {
-    backgroundColor: "rgba(0, 0, 0, 0.82)",
+    backgroundColor: "rgba(20, 19, 22, 0.92)",
   },
   playIconShift: {
     marginLeft: 2,
@@ -956,7 +974,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingTop: 28,
+    paddingTop: 32,
   },
   bottomHud: {
     gap: 0,
@@ -968,8 +986,8 @@ const styles = StyleSheet.create({
     marginTop: -6,
   },
   timeText: {
-    fontFamily: mono,
     fontSize: 12,
+    fontWeight: "700",
     color: "rgba(255, 255, 255, 0.85)",
     fontVariant: ["tabular-nums"],
     paddingLeft: 4,
@@ -982,26 +1000,27 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     minHeight: 48,
-    paddingHorizontal: 14,
-    borderRadius: radius,
+    paddingHorizontal: 16,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg3,
+    borderColor: colors.line,
+    backgroundColor: colors.raised,
   },
   speedRowActive: {
     borderColor: colors.accent,
-    backgroundColor: colors.raised,
+    backgroundColor: colors.accentSoft,
   },
   speedRowPressed: {
-    backgroundColor: colors.raised,
+    borderColor: colors.lineStrong,
   },
   speedLabel: {
-    fontFamily: mono,
     fontSize: 14,
-    color: colors.text2,
+    fontWeight: "700",
+    color: colors.dim,
+    fontVariant: ["tabular-nums"],
   },
   speedLabelActive: {
     color: colors.accent,
-    fontWeight: "600",
+    fontWeight: "800",
   },
 });

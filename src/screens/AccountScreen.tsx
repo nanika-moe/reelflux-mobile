@@ -1,7 +1,7 @@
 import Constants from "expo-constants";
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
-import { ExternalLink, LogOut, Play } from "lucide-react-native";
+import { ExternalLink, LogOut } from "lucide-react-native";
 import { type ReactElement, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,9 +15,9 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { DISCORD_INVITE } from "@/lib/config";
 import { answerDiscord } from "@/lib/discord";
 import { checkSession, signIn, signOut, useAuthBusy, useSession } from "@/lib/session";
-import { DiscordIcon, GoogleSignInButton, SessionErrorBanner } from "@/ui/Brand";
+import { BrandMark, DiscordIcon, GoogleSignInButton, SessionErrorBanner } from "@/ui/Brand";
 import { SectionHeading } from "@/ui/SectionHeading";
-import { colors, gutter, mono, radius } from "@/ui/theme";
+import { colors, gutter, mono, radiusLg, radiusPill } from "@/ui/theme";
 import { Txt } from "@/ui/Txt";
 
 const APP_VERSION = Constants.expoConfig?.version ?? "2.0.0";
@@ -75,7 +75,7 @@ export function AccountScreen(): ReactElement {
           },
         ]}
       >
-        <SectionHeading title="Account" />
+        <SectionHeading big title="Account" />
 
         {session.status === "error" ? (
           <SessionErrorBanner
@@ -122,12 +122,12 @@ export function AccountScreen(): ReactElement {
         ) : (
           <View style={styles.signedOutCard}>
             <View style={styles.brandRow}>
-              <Play size={22} color={colors.accent} fill={colors.accent} />
+              <BrandMark size={28} color={colors.accent} />
               <Txt style={styles.brandText}>Reelflux</Txt>
             </View>
             <Txt style={styles.signedOutCopy}>
-              Sign in with Google to unlock all categories, search, archive, and synced watch
-              history across devices.
+              Sign in with Google to unlock all genres, search, your watch diary, and synced
+              progress across devices.
             </Txt>
             <GoogleSignInButton
               busy={busy === "signin"}
@@ -155,7 +155,7 @@ export function AccountScreen(): ReactElement {
               <DiscordIcon size={16} color="#ffffff" />
             </View>
             <Txt style={styles.rowLabel}>Join Discord</Txt>
-            <ExternalLink size={15} color={colors.text3} />
+            <ExternalLink size={16} color={colors.quiet} />
           </Pressable>
 
           <View style={[styles.row, styles.rowBorder]}>
@@ -173,7 +173,7 @@ export function AccountScreen(): ReactElement {
             accessibilityState={{ busy: busy === "signout", disabled: busy !== null }}
             style={({ pressed }) => [
               styles.signOutBtn,
-              pressed && busy === null && styles.rowPressed,
+              pressed && busy === null && styles.signOutBtnPressed,
               busy !== null && styles.disabled,
             ]}
           >
@@ -206,10 +206,10 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: 24,
-    borderRadius: radius,
+    borderRadius: radiusLg,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.bg2,
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
@@ -217,17 +217,18 @@ const styles = StyleSheet.create({
   },
   muted: {
     fontSize: 13,
-    color: colors.text2,
+    fontWeight: "600",
+    color: colors.dim,
   },
   profileCard: {
-    padding: 18,
-    borderRadius: radius,
+    padding: 20,
+    borderRadius: radiusLg,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.bg2,
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
     flexDirection: "row",
     alignItems: "center",
-    gap: 14,
+    gap: 15,
   },
   avatar: {
     width: 56,
@@ -236,7 +237,7 @@ const styles = StyleSheet.create({
     overflow: "hidden",
     backgroundColor: colors.raised,
     borderWidth: 1,
-    borderColor: colors.borderHover,
+    borderColor: colors.lineStrong,
     alignItems: "center",
     justifyContent: "center",
     flexShrink: 0,
@@ -247,8 +248,8 @@ const styles = StyleSheet.create({
   },
   avatarInitial: {
     fontSize: 22,
-    fontWeight: "600",
-    color: colors.text,
+    fontWeight: "800",
+    color: colors.ink,
   },
   profileCopy: {
     flex: 1,
@@ -256,37 +257,39 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   name: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: colors.text,
+    fontSize: 18,
+    fontWeight: "800",
+    letterSpacing: -0.4,
+    color: colors.ink,
   },
   email: {
     fontSize: 13,
-    color: colors.text2,
+    fontWeight: "500",
+    color: colors.dim,
   },
   signedOutCard: {
-    padding: 20,
-    borderRadius: radius,
+    padding: 22,
+    borderRadius: radiusLg,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.bg2,
-    gap: 12,
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
+    gap: 14,
   },
   brandRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    gap: 10,
   },
   brandText: {
-    fontSize: 20,
-    fontWeight: "600",
-    letterSpacing: -0.3,
-    color: colors.text,
+    fontSize: 22,
+    fontWeight: "800",
+    letterSpacing: -0.8,
+    color: colors.ink,
   },
   signedOutCopy: {
     fontSize: 14,
-    lineHeight: 20,
-    color: colors.text2,
+    lineHeight: 21,
+    color: colors.dim,
   },
   googleBtn: {
     marginTop: 4,
@@ -298,30 +301,30 @@ const styles = StyleSheet.create({
     color: colors.danger,
   },
   group: {
-    borderRadius: radius,
+    borderRadius: radiusLg,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.bg2,
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
     overflow: "hidden",
   },
   row: {
-    minHeight: 52,
-    paddingHorizontal: 16,
+    minHeight: 54,
+    paddingHorizontal: 18,
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
   },
   rowBorder: {
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.border,
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
   },
   rowPressed: {
     backgroundColor: colors.raised,
   },
   discordIcon: {
-    width: 28,
-    height: 28,
-    borderRadius: radius,
+    width: 30,
+    height: 30,
+    borderRadius: 10,
     backgroundColor: "#5865f2",
     alignItems: "center",
     justifyContent: "center",
@@ -329,34 +332,38 @@ const styles = StyleSheet.create({
   rowLabel: {
     flex: 1,
     fontSize: 14,
-    fontWeight: "500",
-    color: colors.text,
+    fontWeight: "700",
+    color: colors.ink,
   },
   rowLabelMuted: {
     flex: 1,
     fontSize: 14,
-    color: colors.text2,
+    fontWeight: "600",
+    color: colors.dim,
   },
   version: {
     fontFamily: mono,
     fontSize: 12,
-    color: colors.text3,
+    color: colors.quiet,
   },
   signOutBtn: {
-    minHeight: 48,
-    paddingHorizontal: 16,
-    borderRadius: radius,
+    minHeight: 49,
+    paddingHorizontal: 20,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.bg2,
+    borderColor: colors.dangerBorder,
+    backgroundColor: colors.surf,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
   },
+  signOutBtnPressed: {
+    backgroundColor: colors.dangerSoft,
+  },
   signOutText: {
     fontSize: 14,
-    fontWeight: "500",
+    fontWeight: "700",
     color: colors.danger,
   },
   disabled: {

@@ -3,7 +3,7 @@ import { type ReactElement, useState } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { SectionHeading } from "@/ui/SectionHeading";
 import { Sheet } from "@/ui/Sheet";
-import { colors, mono, radius } from "@/ui/theme";
+import { colors, radiusPill } from "@/ui/theme";
 import { Txt } from "@/ui/Txt";
 import { EPISODE_RANGE_SIZE, episodeRangeInfo } from "./sources";
 
@@ -56,7 +56,7 @@ export function EpisodeGrid({
               <Txt style={styles.rangeTriggerText} maxFontSizeMultiplier={1.3}>
                 {rangeStart + 1}–{rangeEnd}
               </Txt>
-              <ChevronDown size={14} color={colors.text3} />
+              <ChevronDown size={15} color={colors.dim} />
             </Pressable>
           ) : undefined
         }
@@ -109,8 +109,14 @@ export function EpisodeGrid({
       </View>
 
       <View style={styles.legend}>
-        <Txt style={styles.legendWatched}>● Watched</Txt>
-        <Txt style={styles.legendPlaying}>▬ Playing</Txt>
+        <View style={styles.legendItem}>
+          <View style={styles.legendDot} />
+          <Txt style={styles.legendText}>Watched</Txt>
+        </View>
+        <View style={styles.legendItem}>
+          <View style={styles.legendBar} />
+          <Txt style={styles.legendText}>Playing</Txt>
+        </View>
       </View>
 
       {rangeCount > 1 && (
@@ -160,26 +166,26 @@ export function EpisodeGrid({
 
 const styles = StyleSheet.create({
   section: {
-    marginTop: 28,
+    marginTop: 32,
   },
   rangeTrigger: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    minHeight: 44,
-    paddingHorizontal: 10,
-    borderRadius: radius,
+    minHeight: 38,
+    paddingHorizontal: 14,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.raised,
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
   },
   rangeTriggerPressed: {
-    borderColor: colors.borderActive,
+    backgroundColor: colors.raised,
   },
   rangeTriggerText: {
-    fontFamily: mono,
-    fontSize: 12,
-    color: colors.text,
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.ink,
     fontVariant: ["tabular-nums"],
   },
   grid: {
@@ -196,61 +202,77 @@ const styles = StyleSheet.create({
     flex: 1,
     minHeight: 44,
     aspectRatio: 1,
-    borderRadius: radius,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg2,
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
     alignItems: "center",
     justifyContent: "center",
   },
   tilePressed: {
-    borderColor: colors.borderHover,
+    borderColor: colors.lineStrong,
     backgroundColor: colors.raised,
   },
   tileOn: {
     borderColor: colors.accent,
-    backgroundColor: colors.raised,
+    backgroundColor: colors.accentSoft,
   },
   tileText: {
-    fontSize: 13,
-    color: colors.text,
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.ink,
     fontVariant: ["tabular-nums"],
   },
   tileTextOn: {
     color: colors.accent,
-    fontWeight: "600",
+    fontWeight: "800",
   },
   tileTextSeen: {
-    color: colors.text3,
+    color: colors.dim,
   },
   dotSeen: {
     position: "absolute",
-    bottom: 5,
-    width: 4,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: colors.text3,
+    bottom: 6,
+    width: 5,
+    height: 5,
+    borderRadius: 2.5,
+    backgroundColor: colors.done,
   },
   barOn: {
     position: "absolute",
-    bottom: 5,
-    width: 12,
-    height: 2,
-    borderRadius: 1,
+    bottom: 6,
+    width: 14,
+    height: 3,
+    borderRadius: 2,
     backgroundColor: colors.accent,
   },
   legend: {
     flexDirection: "row",
-    gap: 16,
-    marginTop: 12,
+    alignItems: "center",
+    gap: 18,
+    marginTop: 14,
   },
-  legendWatched: {
-    fontSize: 11,
-    color: colors.text3,
+  legendItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
   },
-  legendPlaying: {
-    fontSize: 11,
-    color: colors.accent,
+  legendDot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: colors.done,
+  },
+  legendBar: {
+    width: 14,
+    height: 3,
+    borderRadius: 2,
+    backgroundColor: colors.accent,
+  },
+  legendText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: colors.quiet,
   },
   rangeGrid: {
     flexDirection: "row",
@@ -260,30 +282,30 @@ const styles = StyleSheet.create({
   rangeOption: {
     width: "31%",
     minHeight: 48,
-    borderRadius: radius,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg3,
+    borderColor: colors.line,
+    backgroundColor: colors.raised,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 6,
   },
   rangeOptionSelected: {
     borderColor: colors.accent,
-    backgroundColor: colors.raised,
+    backgroundColor: colors.accentSoft,
   },
   rangeOptionPressed: {
-    borderColor: colors.borderHover,
+    borderColor: colors.lineStrong,
   },
   rangeOptionText: {
-    fontFamily: mono,
     fontSize: 13,
-    color: colors.text2,
+    fontWeight: "700",
+    color: colors.dim,
     fontVariant: ["tabular-nums"],
   },
   rangeOptionTextSelected: {
     color: colors.accent,
-    fontWeight: "600",
+    fontWeight: "800",
   },
   rangeActiveDot: {
     position: "absolute",

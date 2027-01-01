@@ -31,7 +31,7 @@ import { SeriesAuthGate } from "@/screens/SeriesAuthGate";
 import { Button } from "@/ui/Button";
 import { Poster } from "@/ui/Poster";
 import { ErrorState, Skeleton } from "@/ui/States";
-import { colors, gutter, mono, radius } from "@/ui/theme";
+import { colors, gutter, radiusLg, radiusPill } from "@/ui/theme";
 import { Txt } from "@/ui/Txt";
 
 type SeriesError = "missing" | "offline" | "failed";
@@ -239,9 +239,11 @@ function WatchContent({
           <Txt style={styles.headerTitle} numberOfLines={1}>
             {series.title}
           </Txt>
-          <Txt style={styles.headerEp} numberOfLines={1} maxFontSizeMultiplier={1.25}>
-            EP {activeEpisodeNumber}/{totalEpisodes}
-          </Txt>
+          <View style={styles.headerEpPill}>
+            <Txt style={styles.headerEp} numberOfLines={1} maxFontSizeMultiplier={1.25}>
+              EP {activeEpisodeNumber}/{totalEpisodes}
+            </Txt>
+          </View>
         </View>
       )}
 
@@ -283,7 +285,7 @@ function WatchContent({
                 pressed && prevEpNum !== null && styles.epNavBtnPressed,
               ]}
             >
-              <ChevronLeft size={16} color={colors.text2} />
+              <ChevronLeft size={16} color={colors.ink} />
               <Txt style={styles.epNavBtnText} maxFontSizeMultiplier={1.3}>
                 Prev
               </Txt>
@@ -304,7 +306,7 @@ function WatchContent({
               <Txt style={styles.epNavBtnText} maxFontSizeMultiplier={1.3}>
                 Next
               </Txt>
-              <ChevronRight size={16} color={colors.text2} />
+              <ChevronRight size={16} color={colors.ink} />
             </Pressable>
           </View>
 
@@ -363,7 +365,7 @@ function WatchContent({
                 <Button
                   label={`Play EP ${nextEpNum}`}
                   variant="primary"
-                  icon={<Play size={15} color="#000000" fill="#000000" />}
+                  icon={<Play size={15} color={colors.onAccent} fill={colors.onAccent} />}
                   onPress={() => selectEpisode(nextEpNum)}
                 />
               ) : null}
@@ -520,7 +522,7 @@ export function WatchScreen({
           <Button
             label="Back to browse"
             onPress={navigateBack}
-            icon={<ArrowLeft size={16} color={colors.text2} />}
+            icon={<ArrowLeft size={16} color={colors.ink} />}
             style={styles.errorBackBtn}
           />
         </View>
@@ -550,38 +552,47 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
-    minHeight: 52,
+    minHeight: 54,
     paddingHorizontal: 8,
     paddingRight: gutter,
     borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    borderBottomColor: colors.line,
     backgroundColor: colors.bg,
   },
   backBtn: {
     flexDirection: "row",
     alignItems: "center",
     gap: 6,
-    minHeight: 44,
-    paddingHorizontal: 8,
-    borderRadius: radius,
+    minHeight: 40,
+    paddingHorizontal: 10,
+    borderRadius: radiusPill,
   },
   backBtnPressed: {
     backgroundColor: colors.raised,
   },
   backText: {
     fontSize: 14,
-    color: colors.text,
+    fontWeight: "700",
+    color: colors.ink,
   },
   headerTitle: {
     flex: 1,
     fontSize: 14,
-    fontWeight: "500",
-    color: colors.text,
+    fontWeight: "700",
+    color: colors.ink,
+  },
+  headerEpPill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radiusPill,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
   },
   headerEp: {
-    fontFamily: mono,
-    fontSize: 12,
-    color: colors.text3,
+    fontSize: 11,
+    fontWeight: "700",
+    color: colors.dim,
     fontVariant: ["tabular-nums"],
   },
   scrollContent: {
@@ -599,7 +610,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   belowPlayer: {
-    marginTop: 12,
+    marginTop: 14,
   },
   episodeNav: {
     width: "100%",
@@ -614,91 +625,94 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    minWidth: 84,
-    minHeight: 44,
-    paddingHorizontal: 12,
-    borderRadius: radius,
+    minWidth: 88,
+    minHeight: 42,
+    paddingHorizontal: 14,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.raised,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.glass,
   },
   epNavBtnPressed: {
-    borderColor: colors.borderActive,
-    backgroundColor: colors.bg3,
+    backgroundColor: colors.glassPressed,
   },
   epNavBtnDisabled: {
-    opacity: 0.4,
+    opacity: 0.35,
   },
   epNavBtnText: {
     fontSize: 13,
-    fontWeight: "500",
-    color: colors.text2,
+    fontWeight: "700",
+    color: colors.ink,
   },
   switchBtn: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
-    minHeight: 44,
+    gap: 9,
+    minHeight: 42,
     paddingHorizontal: 8,
+    borderRadius: 12,
   },
   switchBtnPressed: {
     opacity: 0.78,
   },
   switchTrack: {
-    width: 32,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: colors.borderActive,
+    width: 36,
+    height: 21,
+    borderRadius: 11,
+    backgroundColor: "#3a393f",
     justifyContent: "center",
-    padding: 2,
+    padding: 3,
   },
   switchTrackOn: {
     backgroundColor: colors.accent,
   },
   switchThumb: {
-    width: 14,
-    height: 14,
-    borderRadius: 7,
+    width: 15,
+    height: 15,
+    borderRadius: 7.5,
     backgroundColor: "#ffffff",
   },
   switchThumbOn: {
-    transform: [{ translateX: 14 }],
+    backgroundColor: colors.onAccent,
+    transform: [{ translateX: 15 }],
   },
   switchLabel: {
     fontSize: 13,
-    color: colors.text2,
+    fontWeight: "700",
+    color: colors.dim,
   },
   reportWrap: {
-    marginTop: 4,
+    marginTop: 6,
   },
   infoBlock: {
-    marginTop: 16,
+    marginTop: 18,
   },
   metaRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
     gap: 12,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   typePill: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: radius,
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.raised,
+    borderColor: colors.lineStrong,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
   },
   typePillText: {
-    fontFamily: mono,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.1,
     textTransform: "uppercase",
     color: colors.accent,
   },
   metaText: {
-    fontSize: 12,
-    color: colors.text2,
+    fontSize: 13,
+    fontWeight: "700",
+    color: colors.dim,
   },
   ratingRow: {
     flexDirection: "row",
@@ -706,12 +720,12 @@ const styles = StyleSheet.create({
     gap: 4,
   },
   title: {
-    fontSize: 26,
-    fontWeight: "600",
-    lineHeight: 31,
-    letterSpacing: -0.5,
-    color: colors.text,
-    marginBottom: 12,
+    fontSize: 28,
+    fontWeight: "800",
+    lineHeight: 32,
+    letterSpacing: -0.9,
+    color: colors.ink,
+    marginBottom: 14,
   },
   chips: {
     flexDirection: "row",
@@ -719,33 +733,36 @@ const styles = StyleSheet.create({
     paddingBottom: 2,
   },
   chip: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: radius,
+    paddingHorizontal: 14,
+    paddingVertical: 7,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg3,
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
   },
   chipText: {
     fontSize: 12,
-    color: colors.text2,
+    fontWeight: "700",
+    color: colors.ink,
   },
   actionsRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     alignItems: "center",
-    gap: 12,
-    marginTop: 8,
+    gap: 14,
+    marginTop: 10,
   },
   watchedSummary: {
     fontSize: 13,
-    color: colors.text2,
+    fontWeight: "600",
+    color: colors.dim,
+    fontVariant: ["tabular-nums"],
   },
   skeletonPlayer: {
-    borderRadius: radius,
+    borderRadius: radiusLg,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: "#000000",
+    borderColor: colors.line,
+    backgroundColor: colors.surf,
     overflow: "hidden",
     alignItems: "center",
     justifyContent: "center",
@@ -759,31 +776,36 @@ const styles = StyleSheet.create({
   },
   skeletonShade: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: "rgba(0, 0, 0, 0.55)",
+    backgroundColor: "rgba(11, 11, 13, 0.58)",
   },
   skeletonLabel: {
     fontSize: 13,
-    color: colors.text2,
+    fontWeight: "600",
+    color: colors.dim,
     textAlign: "center",
   },
   skeletonPill: {
-    width: 64,
-    height: 20,
+    width: 72,
+    height: 24,
+    borderRadius: radiusPill,
     marginBottom: 14,
   },
   skeletonTitle: {
     width: "75%",
     height: 30,
+    borderRadius: 10,
     marginBottom: 14,
   },
   skeletonLine: {
     width: "100%",
     height: 14,
+    borderRadius: 6,
     marginBottom: 8,
   },
   skeletonLineShort: {
     width: "65%",
     height: 14,
+    borderRadius: 6,
     marginBottom: 24,
   },
   skeletonGrid: {
@@ -794,6 +816,7 @@ const styles = StyleSheet.create({
   skeletonTile: {
     width: "14.5%",
     aspectRatio: 1,
+    borderRadius: 12,
   },
   expiredWrap: {
     paddingHorizontal: gutter,
@@ -801,30 +824,29 @@ const styles = StyleSheet.create({
     backgroundColor: colors.bg,
   },
   expiredBanner: {
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderRadius: radius,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    borderLeftWidth: 2,
-    borderLeftColor: colors.accent,
-    backgroundColor: colors.bg2,
+    borderColor: colors.dangerBorder,
+    backgroundColor: colors.dangerSoft,
   },
   expiredTitle: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: colors.text,
+    fontSize: 14,
+    fontWeight: "700",
+    color: colors.ink,
   },
   expiredBody: {
     marginTop: 2,
-    fontSize: 12,
-    color: colors.text2,
+    fontSize: 13,
+    color: colors.dim,
   },
   errorCenter: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: gutter,
+    gap: 14,
   },
   errorBackBtn: {
     marginTop: 4,

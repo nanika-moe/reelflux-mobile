@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { LogIn, Search, Star, X } from "lucide-react-native";
+import { Search, X } from "lucide-react-native";
 import { type ComponentRef, type ReactElement, useRef, useState } from "react";
 import {
   ActivityIndicator,
@@ -15,15 +15,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { UnauthorizedError } from "@/lib/api";
 import { parseSeriesLink, rememberPreview, searchSeries } from "@/lib/catalog";
 import { errorText } from "@/lib/errors";
-import { checkSession, useSession } from "@/lib/session";
+import { checkSession, signIn, useAuthBusy, useSession } from "@/lib/session";
 import type { CatalogCard } from "@/lib/types";
-import { SessionErrorBanner } from "@/ui/Brand";
+import { GoogleSignInButton, SessionErrorBanner } from "@/ui/Brand";
 import { Button } from "@/ui/Button";
 import { PosterCard } from "@/ui/PosterCard";
 import { SectionHeading } from "@/ui/SectionHeading";
 import { EmptyState, ErrorState, Skeleton } from "@/ui/States";
-import { colors, radius } from "@/ui/theme";
-import { Txt } from "@/ui/Txt";
+import { colors, radius, radiusPill } from "@/ui/theme";
 import { useAuthPrompt } from "./auth-prompt";
 import {
   dedupeBySlug,
@@ -33,10 +32,22 @@ import {
   gridHorizontalPadding,
 } from "./grid";
 
+function formatResultSubtitle(card: CatalogCard): string | undefined {
+  const parts: string[] = [];
+  if (card.episodesCount && card.episodesCount > 0) {
+    parts.push(card.episodesCount === 1 ? "1 episode" : `${card.episodesCount} episodes`);
+  }
+  if (card.language) {
+    parts.push(card.language);
+  }
+  return parts.length > 0 ? parts.join(" · ") : undefined;
+}
+
 export function SearchScreen(): ReactElement {
   const { width } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const session = useSession();
+  const busy = useAuthBusy();
   const { promptSignIn, requireAuth } = useAuthPrompt();
 
   const safeWidth = width - insets.left - insets.right;
@@ -52,6 +63,7 @@ export function SearchScreen(): ReactElement {
   const [results, setResults] = useState<CatalogCard[] | null>(null);
   const [searching, setSearching] = useState(false);
   const [searchError, setSearchError] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
 
   const reqIdRef = useRef(0);
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
@@ -164,7 +176,11 @@ export function SearchScreen(): ReactElement {
 
   const listHeader = (
     <View style={[styles.header, { paddingLeft: padLeft, paddingRight: padRight }]}>
-      <SectionHeading title={submitted ? `Results for “${submitted}”` : "Search"} aside={aside} />
+      <SectionHeading
+        big
+        title={submitted ? `Results for “${submitted}”` : "Search"}
+        subtitle={aside}
+      />
 
       {session.status === "error" ? (
         <SessionErrorBanner
@@ -174,21 +190,23 @@ export function SearchScreen(): ReactElement {
         />
       ) : null}
 
-      <View style={styles.inputWrap}>
+      <View style={[styles.inputWrap, focused && styles.inputWrapFocused]}>
         <View style={styles.inputIcon} pointerEvents="none">
           {searching ? (
             <ActivityIndicator size="small" color={colors.accent} />
           ) : (
-            <Search size={18} color={colors.text3} />
+            <Search size={18} color={focused ? colors.accent : colors.dim} />
           )}
         </View>
         <TextInput
           ref={inputRef}
           value={query}
           onChangeText={setQuery}
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
           onSubmitEditing={() => void runSearch(query)}
           placeholder="Search dramas or paste a Reelflux link"
-          placeholderTextColor={colors.text3}
+          placeholderTextColor={colors.quiet}
           returnKeyType="search"
           autoCorrect={false}
           autoCapitalize="none"
@@ -205,7 +223,7 @@ export function SearchScreen(): ReactElement {
             accessibilityLabel="Clear search"
             style={({ pressed }) => [styles.clearBtn, pressed && styles.pressed]}
           >
-            <X size={18} color={colors.text2} />
+            <X size={18} color={colors.dim} />
           </Pressable>
         ) : null}
       </View>
@@ -216,6 +234,7 @@ export function SearchScreen(): ReactElement {
             <View key={idx} style={{ width: cardWidth }}>
               <Skeleton style={styles.skeletonPoster} />
               <Skeleton style={styles.skeletonLine} />
+              <Skeleton style={styles.skeletonLineShort} />
             </View>
           ))}
         </View>
@@ -224,35 +243,45 @@ export function SearchScreen(): ReactElement {
   );
 
   const listEmpty = searching ? null : !signedIn && !submitted ? (
-    <View style={[styles.signInBox, { marginLeft: padLeft, marginRight: padRight }]}>
-      <Txt style={styles.signInTitle}>Sign in to search</Txt>
-      <Txt style={styles.signInText}>
-        Search the full catalog or paste a Reelflux series link to jump straight in.
-      </Txt>
-      <Button
-        label="Sign in"
-        variant="primary"
-        onPress={() => promptSignIn({ reason: "Sign in to search the full drama catalog." })}
-        icon={<LogIn size={15} color="#000000" />}
-        style={styles.signInAction}
+    <View style={{ paddingLeft: padLeft, paddingRight: padRight }}>
+      <EmptyState
+        icon={<Search size={28} color={colors.accent} />}
+        title="Sign in to search"
+        message="Search the full catalog or paste a Reelflux series link to jump straight in."
+        action={
+          <GoogleSignInButton
+            busy={busy === "signin"}
+            disabled={busy !== null}
+            onPress={() => void signIn().catch(() => {})}
+          />
+        }
       />
     </View>
   ) : searchError ? (
-    <ErrorState
-      title="Search failed."
-      message={searchError}
-      onRetry={() => void runSearch(submitted || query)}
-    />
+    <View style={{ paddingLeft: padLeft, paddingRight: padRight }}>
+      <ErrorState
+        title="The search did not load"
+        message={searchError}
+        onRetry={() => void runSearch(submitted || query)}
+      />
+    </View>
   ) : results !== null && results.length === 0 ? (
-    <EmptyState
-      title={`No dramas found for “${submitted}”`}
-      message="Check the spelling, or paste a Reelflux series link."
-    />
+    <View style={{ paddingLeft: padLeft, paddingRight: padRight }}>
+      <EmptyState
+        icon={<Search size={28} color={colors.accent} />}
+        title={`No dramas found for “${submitted}”`}
+        message="Check the spelling, or paste a Reelflux series link."
+        action={<Button label="Clear search" size="sm" onPress={clear} />}
+      />
+    </View>
   ) : !submitted ? (
-    <EmptyState
-      title="Search dramas by title"
-      message="You can also paste a Reelflux link like /series/..."
-    />
+    <View style={{ paddingLeft: padLeft, paddingRight: padRight }}>
+      <EmptyState
+        icon={<Search size={28} color={colors.accent} />}
+        title="Search dramas by title"
+        message="You can also paste a Reelflux link like /series/..."
+      />
+    </View>
   ) : null;
 
   return (
@@ -281,28 +310,8 @@ export function SearchScreen(): ReactElement {
               title={item.title}
               poster={item.poster}
               posterWidth={Math.min(360, Math.max(220, Math.round(cardWidth * 2)))}
-              subtitle={
-                <>
-                  {item.episodesCount ? (
-                    <Txt style={styles.cardMeta} maxFontSizeMultiplier={1.25}>
-                      {item.episodesCount} eps
-                    </Txt>
-                  ) : null}
-                  {item.episodesCount && item.rating ? (
-                    <Txt style={styles.cardMeta} maxFontSizeMultiplier={1.25}>
-                      ·
-                    </Txt>
-                  ) : null}
-                  {item.rating ? (
-                    <View style={styles.ratingBadge}>
-                      <Star size={10} color={colors.accent} fill={colors.accent} />
-                      <Txt style={styles.cardRating} maxFontSizeMultiplier={1.25}>
-                        {item.rating}
-                      </Txt>
-                    </View>
-                  ) : null}
-                </>
-              }
+              rating={item.rating}
+              subtitle={formatResultSubtitle(item)}
               onPress={() => openCard(item)}
             />
           </View>
@@ -322,23 +331,28 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingTop: 14,
-    paddingBottom: 14,
+    paddingBottom: 16,
   },
   banner: {
-    marginBottom: 14,
+    marginBottom: 16,
   },
   inputWrap: {
     position: "relative",
     flexDirection: "row",
     alignItems: "center",
     minHeight: 48,
-    backgroundColor: colors.bg3,
+    paddingLeft: 4,
+    paddingRight: 4,
+    backgroundColor: colors.surf,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    borderRadius: radius,
+    borderColor: colors.line,
+    borderRadius: radiusPill,
+  },
+  inputWrapFocused: {
+    borderColor: colors.accent,
   },
   inputIcon: {
-    width: 44,
+    width: 42,
     height: 44,
     alignItems: "center",
     justifyContent: "center",
@@ -347,18 +361,20 @@ const styles = StyleSheet.create({
     flex: 1,
     minWidth: 0,
     minHeight: 46,
-    paddingRight: 8,
+    paddingRight: 10,
     fontSize: 15,
-    color: colors.text,
+    fontWeight: "500",
+    color: colors.ink,
   },
   clearBtn: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
+    borderRadius: radiusPill,
     alignItems: "center",
     justifyContent: "center",
   },
   pressed: {
-    opacity: 0.65,
+    backgroundColor: colors.raised,
   },
   skeletonGrid: {
     flexDirection: "row",
@@ -369,55 +385,21 @@ const styles = StyleSheet.create({
   skeletonPoster: {
     width: "100%",
     aspectRatio: 2 / 3,
+    borderRadius: radius,
   },
   skeletonLine: {
-    width: "74%",
-    height: 11,
-    marginTop: 8,
-    borderRadius: 2,
+    width: "76%",
+    height: 13,
+    marginTop: 10,
+    borderRadius: 6,
   },
-  signInBox: {
-    marginTop: 24,
-    padding: 20,
-    borderRadius: radius,
-    borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.bg2,
-    alignItems: "center",
-  },
-  signInTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: colors.text,
-    textAlign: "center",
-  },
-  signInText: {
+  skeletonLineShort: {
+    width: "52%",
+    height: 10,
     marginTop: 6,
-    fontSize: 13,
-    lineHeight: 19,
-    color: colors.text2,
-    textAlign: "center",
-    maxWidth: 320,
-  },
-  signInAction: {
-    marginTop: 16,
+    borderRadius: 5,
   },
   gridCell: {
-    marginBottom: 16,
-  },
-  cardMeta: {
-    fontSize: 11,
-    color: colors.text3,
-    fontVariant: ["tabular-nums"],
-  },
-  ratingBadge: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 2,
-  },
-  cardRating: {
-    fontSize: 11,
-    color: colors.text2,
-    fontVariant: ["tabular-nums"],
+    marginBottom: 20,
   },
 });

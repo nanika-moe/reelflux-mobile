@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import { ArrowLeft } from "lucide-react-native";
 import { type ReactElement, useState } from "react";
@@ -10,7 +11,7 @@ import { checkSession, signIn, useAuthBusy, useSession } from "@/lib/session";
 import { GoogleSignInButton, SessionErrorBanner } from "@/ui/Brand";
 import { Button } from "@/ui/Button";
 import { Poster } from "@/ui/Poster";
-import { colors, gutter, mono, radius } from "@/ui/theme";
+import { colors, gutter, radius, radiusPill } from "@/ui/theme";
 import { Txt } from "@/ui/Txt";
 
 const DEFAULT_SIGN_IN_COPY =
@@ -49,6 +50,24 @@ export function SeriesAuthGate({
 
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom", "left", "right"]}>
+      {bgUri ? (
+        <View style={styles.backdropArt} pointerEvents="none">
+          <Image
+            source={{ uri: bgUri }}
+            style={StyleSheet.absoluteFill}
+            contentFit="cover"
+            blurRadius={36}
+            cachePolicy="memory-disk"
+            accessible={false}
+          />
+          <LinearGradient
+            colors={["rgba(11,11,13,0.82)", "rgba(11,11,13,0.38)", "rgba(11,11,13,0.82)", colors.bg]}
+            locations={[0, 0.28, 0.65, 1]}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+      ) : null}
+
       <ScrollView
         contentContainerStyle={styles.scroll}
         keyboardShouldPersistTaps="handled"
@@ -63,17 +82,6 @@ export function SeriesAuthGate({
         ) : null}
 
         <View style={styles.card}>
-          {bgUri ? (
-            <Image
-              source={{ uri: bgUri }}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              blurRadius={28}
-              cachePolicy="memory-disk"
-              accessible={false}
-            />
-          ) : null}
-          <View style={[StyleSheet.absoluteFill, styles.shade]} />
           <View style={styles.body}>
             {posterUrl ? (
               <Poster
@@ -85,7 +93,7 @@ export function SeriesAuthGate({
             <View style={styles.metaRow}>
               <View style={styles.pill}>
                 <Txt style={styles.pillText} maxFontSizeMultiplier={1.3}>
-                  Series
+                  SERIES
                 </Txt>
               </View>
               {preview && preview.episodesCount > 0 ? (
@@ -112,7 +120,7 @@ export function SeriesAuthGate({
               <Button
                 label="Back to browse"
                 onPress={handleBack}
-                icon={<ArrowLeft size={16} color={colors.text2} />}
+                icon={<ArrowLeft size={16} color={colors.ink} />}
                 style={styles.fullWidth}
               />
             </View>
@@ -127,6 +135,14 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.bg,
+  },
+  backdropArt: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 460,
+    opacity: 0.65,
   },
   scroll: {
     flexGrow: 1,
@@ -144,25 +160,22 @@ const styles = StyleSheet.create({
     maxWidth: 520,
     alignSelf: "center",
     overflow: "hidden",
-    borderRadius: radius * 2,
+    borderRadius: 24,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.bg2,
-  },
-  shade: {
-    backgroundColor: "rgba(10, 10, 10, 0.78)",
+    borderColor: colors.lineStrong,
+    backgroundColor: "rgba(23, 23, 26, 0.88)",
   },
   body: {
-    padding: 20,
+    padding: 24,
     alignItems: "center",
   },
   poster: {
-    width: 128,
+    width: 134,
     aspectRatio: 2 / 3,
     borderRadius: radius,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    marginBottom: 18,
+    borderColor: colors.lineStrong,
+    marginBottom: 20,
   },
   metaRow: {
     flexDirection: "row",
@@ -170,40 +183,41 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 10,
-    marginBottom: 10,
+    marginBottom: 12,
   },
   pill: {
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    borderRadius: radius,
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    borderRadius: radiusPill,
     borderWidth: 1,
-    borderColor: colors.borderHover,
-    backgroundColor: colors.raised,
+    borderColor: colors.lineStrong,
+    backgroundColor: "rgba(255, 255, 255, 0.08)",
   },
   pillText: {
-    fontFamily: mono,
-    fontSize: 10,
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
+    fontSize: 11,
+    fontWeight: "800",
+    letterSpacing: 1.1,
     color: colors.accent,
   },
   meta: {
-    fontSize: 12,
-    color: colors.text2,
+    fontSize: 13,
+    fontWeight: "600",
+    color: colors.dim,
   },
   title: {
-    fontSize: 22,
-    fontWeight: "600",
-    lineHeight: 28,
-    letterSpacing: -0.4,
-    color: colors.text,
+    fontSize: 25,
+    fontWeight: "800",
+    lineHeight: 30,
+    letterSpacing: -0.8,
+    color: colors.ink,
     textAlign: "center",
   },
   copy: {
-    marginTop: 8,
+    marginTop: 10,
     fontSize: 14,
+    fontWeight: "500",
     lineHeight: 21,
-    color: colors.text2,
+    color: colors.dim,
     textAlign: "center",
     maxWidth: 360,
   },
@@ -216,7 +230,7 @@ const styles = StyleSheet.create({
   actions: {
     width: "100%",
     gap: 10,
-    marginTop: 20,
+    marginTop: 22,
   },
   fullWidth: {
     width: "100%",

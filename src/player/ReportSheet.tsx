@@ -11,7 +11,7 @@ import {
 } from "@/lib/playback-report";
 import { Button } from "@/ui/Button";
 import { Sheet } from "@/ui/Sheet";
-import { colors, radius } from "@/ui/theme";
+import { colors } from "@/ui/theme";
 import { Txt } from "@/ui/Txt";
 import type { ReportContext } from "./use-playback";
 
@@ -67,7 +67,7 @@ export function ReportSheet({
   if (result === "sent") {
     return (
       <View style={styles.done} accessibilityRole="text" accessibilityLiveRegion="polite">
-        <Check size={15} color={colors.accent} />
+        <Check size={15} color={colors.done} />
         <Txt style={styles.doneText}>
           Thanks. We got your report for Episode {episodeNumber}.
         </Txt>
@@ -83,7 +83,7 @@ export function ReportSheet({
         accessibilityLabel="Report a problem"
         style={({ pressed }) => [styles.trigger, pressed && styles.triggerPressed]}
       >
-        <Flag size={14} color={colors.text3} />
+        <Flag size={14} color={colors.quiet} />
         <Txt style={styles.triggerText}>Report a problem</Txt>
       </Pressable>
 
@@ -168,9 +168,9 @@ const styles = StyleSheet.create({
     alignSelf: "flex-start",
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    minHeight: 44,
-    paddingVertical: 10,
+    gap: 7,
+    minHeight: 42,
+    paddingVertical: 8,
     paddingRight: 10,
   },
   triggerPressed: {
@@ -178,18 +178,20 @@ const styles = StyleSheet.create({
   },
   triggerText: {
     fontSize: 13,
-    color: colors.text3,
+    fontWeight: "600",
+    color: colors.quiet,
   },
   done: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
-    minHeight: 44,
-    paddingVertical: 10,
+    gap: 7,
+    minHeight: 42,
+    paddingVertical: 8,
   },
   doneText: {
     fontSize: 13,
-    color: colors.text2,
+    fontWeight: "600",
+    color: colors.dim,
     flexShrink: 1,
   },
   list: {
@@ -199,27 +201,27 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: 12,
-    minHeight: 46,
-    paddingHorizontal: 12,
+    minHeight: 48,
+    paddingHorizontal: 14,
     paddingVertical: 10,
-    borderRadius: radius,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.border,
-    backgroundColor: colors.bg3,
+    borderColor: colors.line,
+    backgroundColor: colors.raised,
   },
   reasonRowSelected: {
     borderColor: colors.accent,
-    backgroundColor: colors.raised,
+    backgroundColor: colors.accentSoft,
   },
   reasonRowPressed: {
-    backgroundColor: colors.raised,
+    borderColor: colors.lineStrong,
   },
   radioOuter: {
     width: 18,
     height: 18,
     borderRadius: 9,
     borderWidth: 1.5,
-    borderColor: colors.borderActive,
+    borderColor: colors.lineStrong,
     alignItems: "center",
     justifyContent: "center",
   },
@@ -234,23 +236,24 @@ const styles = StyleSheet.create({
   },
   reasonLabel: {
     fontSize: 14,
-    color: colors.text2,
+    fontWeight: "600",
+    color: colors.dim,
     flex: 1,
   },
   reasonLabelSelected: {
-    color: colors.text,
-    fontWeight: "500",
+    color: colors.ink,
+    fontWeight: "700",
   },
   input: {
     marginTop: 12,
-    minHeight: 76,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: radius,
+    minHeight: 80,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderRadius: 12,
     borderWidth: 1,
-    borderColor: colors.borderHover,
+    borderColor: colors.line,
     backgroundColor: colors.bg,
-    color: colors.text,
+    color: colors.ink,
     fontSize: 14,
     lineHeight: 20,
   },
